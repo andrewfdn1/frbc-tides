@@ -1232,7 +1232,7 @@ def get_kingston_flow():
     def fetch():
         url = (
             "https://environment.data.gov.uk/flood-monitoring/id/measures/"
-            "3400TH-flow-water-i-15_min-m3_s/readings?_sorted&_limit=1"
+            "3399TH-flow-water-i-15_min-m3_s/readings?_sorted&_limit=1"
         )
         r = requests.get(url, timeout=10)
         r.raise_for_status()
