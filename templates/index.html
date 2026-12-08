@@ -141,13 +141,15 @@
             cursor: pointer;
         }
 
-        .pla-flag-iframe {
+        .pla-flag-img {
             width: clamp(108px, 14.4vw, 180px);
-            height: clamp(126px, 16.2vw, 198px);
-            border: none;
+            height: auto;
             flex-shrink: 0;
             display: block;
-            pointer-events: none;
+        }
+
+        .pla-flag-stale {
+            opacity: 0.5;
         }
 
         .pla-flag-row {
@@ -199,6 +201,13 @@
             font-weight: bold;
             margin-top: 10px;
             animation: blink 1.5s infinite;
+        }
+
+        .flag-check {
+            font-size: clamp(13px, 1.5vw, 20px);
+            color: #FFAA00;
+            font-weight: bold;
+            margin-top: 6px;
         }
 
         .flow-value {
@@ -545,10 +554,9 @@
         <div class="pla-flag-row">
             <a class="pla-flag-link" href="https://pla.co.uk/ebb-tide-flag-warning"
                target="_blank" rel="noopener" title="PLA ebb tide flag warning">
-                <iframe class="pla-flag-iframe"
-                    src="https://pla.co.uk/pla-api-integration/ebb-tide-widget-embed"
-                    scrolling="no" frameborder="0"
-                    title="PLA Ebb Tide Flag"></iframe>
+                <img class="pla-flag-img{% if d.pla_flag.stale %} pla-flag-stale{% endif %}"
+                    src="/static/flags/flag_{{ fc }}.png"
+                    alt="PLA {{ fc }} ebb tide flag">
             </a>
             <div>
                 <div class="pla-flag-text">
@@ -574,38 +582,9 @@
             </div>
         </div>
 
-        {# ── Richmond low tides + Kingston Flow ── #}
-        <div style="font-size:clamp(13px, 1.2vw, 16px); color:#fff; margin-top:6px; line-height:1.8;">
-            {% if d.richmond_readings %}
-                <div>Richmond low tide data:</div>
-                <ul style="margin:2px 0 0 1.2em; padding:0; line-height:1.8;">
-                    {% for r in d.richmond_readings %}
-                    <li><span class="{{ r.css }}">{{ r.time }} {{ d.tz_label }}{% if not r.is_today %} (previous day){% endif %}, {{ "%.1f"|format(r.metres) }}m</span></li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <div><span class="c-red">Richmond low tide data unavailable &mdash; check data with PLA</span></div>
-            {% endif %}
-
-            {% if d.kingston_flow %}
-                {% set fraw = d.kingston_flow.raw %}
-                {% if d.kingston_flow.stale or fraw > 120 %}
-                    {% set fcol = '#FF4B4B' %}
-                {% elif fraw >= 80 %}
-                    {% set fcol = '#FFFF00' %}
-                {% else %}
-                    {% set fcol = '#fff' %}
-                {% endif %}
-                <div style="font-size:clamp(13px,1.2vw,15px); color:{{ fcol }}; margin-top:4px;">
-                    Kingston Flow {{ d.kingston_flow.flow }}&thinsp;{{ d.kingston_flow.unit }} &middot; Updated {% if d.kingston_flow.time %}{{ d.kingston_flow.time }} {{ d.tz_label }}{% else %}{{ d.flow_updated }} {{ d.tz_label }}{% endif %}
-                </div>
-                {% if d.kingston_flow.stale %}
-                <div><span class="c-red">Kingston Flow data is stale &mdash; check data with PLA</span></div>
-                {% endif %}
-            {% else %}
-                <div><span class="c-red">Kingston Flow unavailable &mdash; check data with PLA</span></div>
-            {% endif %}
-        </div>
+        {% if d.pla_flag.source != 'widget' or d.pla_flag.stale %}
+        <div class="flag-check">Check flag with PLA</div>
+        {% endif %}
 
         <script>
         window.addEventListener('load', function() {
@@ -620,8 +599,41 @@
         });
         </script>
     {% else %}
-        <p class="flag-error">&#9888; Error: check flag status with PLA</p>
+        <p class="flag-error">Check flag with PLA</p>
     {% endif %}
+
+    {# ── Richmond low tides + Kingston Flow ── #}
+    <div style="font-size:clamp(13px, 1.2vw, 16px); color:#fff; margin-top:6px; line-height:1.8;">
+        {% if d.richmond_readings %}
+            <div>Richmond low tide data:</div>
+            <ul style="margin:2px 0 0 1.2em; padding:0; line-height:1.8;">
+                {% for r in d.richmond_readings %}
+                <li><span class="{{ r.css }}">{{ r.time }} {{ d.tz_label }}{% if not r.is_today %} (previous day){% endif %}, {{ "%.1f"|format(r.metres) }}m</span></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div><span class="c-red">Richmond low tide data unavailable &mdash; check data with PLA</span></div>
+        {% endif %}
+
+        {% if d.kingston_flow %}
+            {% set fraw = d.kingston_flow.raw %}
+            {% if d.kingston_flow.stale or fraw > 120 %}
+                {% set fcol = '#FF4B4B' %}
+            {% elif fraw >= 80 %}
+                {% set fcol = '#FFFF00' %}
+            {% else %}
+                {% set fcol = '#fff' %}
+            {% endif %}
+            <div style="font-size:clamp(13px,1.2vw,15px); color:{{ fcol }}; margin-top:4px;">
+                Kingston Flow {{ d.kingston_flow.flow }}&thinsp;{{ d.kingston_flow.unit }} &middot; Updated {% if d.kingston_flow.time %}{{ d.kingston_flow.time }} {{ d.tz_label }}{% else %}{{ d.flow_updated }} {{ d.tz_label }}{% endif %}
+            </div>
+            {% if d.kingston_flow.stale %}
+            <div><span class="c-red">Kingston Flow data is stale &mdash; check data with PLA</span></div>
+            {% endif %}
+        {% else %}
+            <div><span class="c-red">Kingston Flow unavailable &mdash; check data with PLA</span></div>
+        {% endif %}
+    </div>
     </div>
 
     {# ── Water Quality (CSO spill status + E. coli) ── #}

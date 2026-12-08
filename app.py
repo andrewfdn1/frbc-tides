@@ -18,6 +18,7 @@ import base64
 import struct
 import random
 import math
+import re
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # ---------------------------------------------------------------------------
@@ -315,6 +316,20 @@ _PLA_TEXT_COLOUR_MAP = [
 ]
 
 
+def _match_text_colour(text):
+    """Map the widget heading/body to a flag colour, matching whole words only
+    so the static label "Fluvial Flows" (which contains "low" inside "Flows")
+    does not read as the black flag."""
+    low = (text or "").lower()
+    for name in ("green", "yellow", "red", "black"):
+        if re.search(rf"\b{name}\b", low):
+            return name
+    for phrase, name in _PLA_TEXT_COLOUR_MAP:
+        if re.search(rf"\b{re.escape(phrase)}\b", low):
+            return name
+    return None
+
+
 def _scrape_pla_widget():
     """Scrape the PLA ebb tide widget embed page to get the current flag colour,
     heading, and body text directly from the source the PLA use for their own widget.
@@ -352,8 +367,7 @@ def _scrape_pla_widget():
     # visitor reads next to the flag in the iframe. It's more trustworthy than
     # the <img> filename, which can be stale or mismatched, so prefer it and
     # only fall back to the image when no descriptor word is found in the text.
-    combined_lower = f"{heading} {body}".lower()
-    text_colour = next((name for phrase, name in _PLA_TEXT_COLOUR_MAP if phrase in combined_lower), None)
+    text_colour = _match_text_colour(f"{heading} {body}")
 
     colour = text_colour or img_colour
     if not colour:
@@ -411,7 +425,9 @@ def get_pla_flag():
         _cache['pla_flag'] = {'data': data, 'fetched_at': fetched_at, 'slot': slot}
     elif cached:
         print("ERROR [pla_flag]: all sources failed, serving stale cache")
-        return cached['data'], cached['fetched_at']
+        stale = dict(cached['data'])
+        stale['stale'] = True
+        return stale, cached.get('fetched_at', '')
 
     return data, fetched_at
 

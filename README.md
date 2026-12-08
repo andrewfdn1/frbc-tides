@@ -10,6 +10,7 @@ Recently shipped:
 - **Richmond / Kingston rework** — 12–24 h low-water readings, measurement-time freshness, BST/GMT labels; next-flag prediction and the PLA-JSON crosscheck removed.
 - **Weather table** — Storm and "Met Office Warning" rows removed; section headings link to their source pages; NSWWS warning lines link to the Met Office warnings page.
 - **Water quality** — each CSO outfall links to its Water Watch site page; spring/neap note shortened.
+- **PLA flag rework** — flag rendered from a locally mirrored PLA PNG instead of the PLA iframe; whole-word colour matching so an empty/unpopulated widget falls back to Richmond; non-live states show a single "Check flag with PLA" note.
 
 Open work is tracked in `PLAN.md` (local working note, not committed).
 
@@ -21,7 +22,7 @@ The dashboard displays real-time information in a three-column layout (landscape
 - **Hammersmith Tides** - Current tide direction (FLOOD/EBB), time until next tide, upcoming tide schedule with heights
 - **Bridge Tides** - Predicted times at Putney, Hammersmith, Chiswick and Richmond, derived as fixed minute offsets from the Hammersmith prediction
 - **Spring/Neap** - short note under the tide table: `Moving to spring tides` / `Moving to neap tides`, or `Spring tide` / `Neap tide` when within 0.2 m of the window peak
-- **PLA Ebb Flag** - Port of London Authority flag status with associated safety text. The flag image links to the PLA ebb tide flag warning page. Falls back to the Richmond-derived colour if the widget cannot be scraped
+- **PLA Ebb Flag** - Port of London Authority flag status with associated safety text. The flag image is a locally mirrored copy of PLA's own flag PNG, selected by the derived colour, and links to the PLA ebb tide flag warning page. Falls back to the Richmond-derived colour if the widget cannot be scraped; any non-live state shows "Check flag with PLA"
 - **Richmond Low Tide** - every observed low water from 12 h before the current flag slot up to now (12–24 h window, 1–3 readings), colour-coded by PLA thresholds
 - **Kingston Flow** - River flow at Kingston with threshold colouring and a freshness check on the measurement itself (stale if > 1 h old)
 - **Water Quality** - Live CSO/sewage-spill status for the local waterways (Thames Water Open Data API) plus E. coli readings, with a grouped detail page at `/waterquality`; each outfall there links to its Water Watch site page
@@ -125,11 +126,12 @@ The `/calendar` page's 14-day daily summary is built from the Met Office site-sp
 
 The flag colour is determined by a fallback chain, attempted when the 15-minute cache slot expires:
 
-1. **PLA widget scrape** (primary) — the app scrapes the PLA's own ebb-tide-flag widget embed page for the current flag colour. The heading/body text is preferred over the image filename when they disagree.
+1. **PLA widget scrape** (primary) — the app scrapes the PLA's own ebb-tide-flag widget embed page for the current flag colour. The heading/body text is preferred over the image filename when they disagree, and text is matched on whole words only (so the static label "Fluvial Flows" cannot read as "black" via its "low" substring). An unpopulated placeholder (empty flag image and no colour descriptor) is treated as a failed scrape.
 2. **Richmond gauge fallback** — if the widget scrape fails, the colour is derived from the lowest Richmond observed low tide in the 12 hours before the current flag slot (06:00 or 18:00). This replicates what the PLA would have seen when setting the flag.
-3. **Error state** — if both sources fail and there is no stale cache, a warning message is shown in place of the flag.
+3. **Error state** — if both sources fail and there is no cache, "Check flag with PLA" is shown in place of the flag.
+4. **Stale cache** — if both sources fail but an earlier flag is cached, the cached colour is shown dimmed with the "Check flag with PLA" note.
 
-There is **no** separate crosscheck and no "sources disagree" banner (removed Oct 2026). The only flag/feed warnings are the blocked/blank ones described below.
+The dashboard renders a **locally mirrored PLA flag image** (`static/flags/flag_{green,yellow,red,black}.png`, copied from PLA's `modules/custom/pla_api_integration/assets/`) selected by the derived colour, rather than embedding the PLA widget iframe. Any non-live state (Richmond-derived or stale) shows the single note **"Check flag with PLA"**. There is no separate crosscheck and no "sources disagree" banner (removed Oct 2026).
 
 ### Richmond Low Tide Display
 
@@ -206,7 +208,9 @@ frbc-tides/
     ├── favicon.ico / favicon.svg / favicon-96x96.png
     ├── apple-touch-icon.png
     ├── site.webmanifest
-    └── web-app-manifest-192x192.png / web-app-manifest-512x512.png
+    ├── web-app-manifest-192x192.png / web-app-manifest-512x512.png
+    └── flags/
+        ├── flag_green.png / flag_yellow.png / flag_red.png / flag_black.png   # mirrored from PLA
 ```
 
 Working notes kept beside the code but **excluded from git** (`.git/info/exclude`), so they do not travel with a clone:
