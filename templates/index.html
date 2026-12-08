@@ -463,8 +463,13 @@
             left: 14%;
             right: 14%;
             height: 0;
-            border-top: 1px dashed rgba(255,255,255,0.7);
+            border-top: 2px solid #888;
         }
+
+        .wind-gust.green  { border-top-color: #22c55e; }
+        .wind-gust.yellow { border-top-color: #eab308; }
+        .wind-gust.orange { border-top-color: #f97316; }
+        .wind-gust.red    { border-top-color: #ef4444; }
 
         .wind-day-label {
             font-size: clamp(8px, 0.7vw, 10px);
@@ -902,7 +907,7 @@
     <div class="wind-week">
         <div class="wind-week-head">
             <span>Wind &mdash; 7 days</span>
-            <span class="wind-week-units">km/h / mph &middot; gust marker</span>
+            <span class="wind-week-units">km/h / mph &middot; gust line</span>
         </div>
         <div class="wind-week-bars">
             {% for w in d.wind_week %}
@@ -919,7 +924,7 @@
                     {% if w.wind_kmh is not none %}
                     <div class="wind-bar {{ w.band }}" style="height: {{ w.wind_pct }}%;"></div>
                     {% if w.gust_kmh is not none %}
-                    <div class="wind-gust" style="bottom: {{ w.gust_pct }}%;"></div>
+                    <div class="wind-gust {{ w.gust_band }}" style="bottom: {{ w.gust_pct }}%;"></div>
                     {% endif %}
                     {% endif %}
                 </div>

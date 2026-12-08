@@ -11,6 +11,7 @@ Recently shipped:
 - **Weather table** — Storm and "Met Office Warning" rows removed; section headings link to their source pages; NSWWS warning lines link to the Met Office warnings page.
 - **Water quality** — each CSO outfall links to its Water Watch site page; spring/neap note shortened.
 - **PLA flag rework** — flag rendered from a locally mirrored PLA PNG instead of the PLA iframe; whole-word colour matching so an empty/unpopulated widget falls back to Richmond; non-live states show a single "Check flag with PLA" note.
+- **Wind — 7 days** — gust lines are now solid and coloured on the same `<15 / 30 / 45` km/h palette (green/yellow/orange/red) as the bars, instead of a single white dashed line.
 
 Open work is tracked in `PLAN.md` (local working note, not committed).
 
@@ -152,7 +153,7 @@ If the feed is blocked or returns no readings, the row shows **"Richmond low tid
 
 ### Kingston Flow
 
-Source: Environment Agency measure `3400TH-flow-water-i-15_min-m3_s` (`?_sorted&_limit=1`), rounded to whole m³/s. The dashboard shows the **measurement time** (BST/GMT), not the fetch time, and marks the reading stale if it is more than an hour old (or has no usable timestamp) — the EA feed keeps serving the last value when a gauge goes offline.
+Source: Environment Agency measure `3399TH-flow-water-i-15_min-m3_s` (`?_sorted&_limit=1`), rounded to whole m³/s. This is the **"Thames at Kingston (Backup)"** gauge; the primary `3400TH` instantaneous-flow sensor went offline on 25 Nov 2026. The dashboard shows the **measurement time** (BST/GMT), not the fetch time, and marks the reading stale if it is more than an hour old (or has no usable timestamp) — the EA feed keeps serving the last value when a gauge goes offline.
 
 Colour coding:
 - **Red**: > 120 m³/s (dangerous), or stale

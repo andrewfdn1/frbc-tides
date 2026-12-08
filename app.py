@@ -2082,8 +2082,19 @@ def build_dashboard_data():
     if not cal_is_tomorrow:
         _markers = _filter_recent(_markers, cal_now_min)
 
+    def _wind_band(kmh):
+        if kmh is None:
+            return ""
+        if kmh < 15:
+            return "green"
+        if kmh < 30:
+            return "yellow"
+        if kmh < 45:
+            return "orange"
+        return "red"
+
     # Compact 7-day wind bars under the radar. get_daily_weather_14d() reports
-    # mph, so km/h is mph x 1.609344. Gusts are a marker on the same bar.
+    # mph, so km/h is mph x 1.609344. Gusts are a coloured line on the same bar.
     daily_w, _daily_w_up = results.get('daily_weather', (None, ''))
     daily_w = daily_w or {}
     wind_week = []
@@ -2094,16 +2105,6 @@ def build_dashboard_data():
         _gust_mph = _w.get('gusts')
         _wind_kmh = round(_wind_mph * 1.609344) if _wind_mph is not None else None
         _gust_kmh = round(_gust_mph * 1.609344) if _gust_mph is not None else None
-        if _wind_kmh is None:
-            _band = ""
-        elif _wind_kmh < 15:
-            _band = "green"
-        elif _wind_kmh < 30:
-            _band = "yellow"
-        elif _wind_kmh < 45:
-            _band = "orange"
-        else:
-            _band = "red"
         wind_week.append({
             "day":      _d.strftime('%a'),
             "date":     _d.strftime('%-d %b'),
@@ -2111,7 +2112,8 @@ def build_dashboard_data():
             "wind_kmh": _wind_kmh,
             "gust_mph": _gust_mph,
             "gust_kmh": _gust_kmh,
-            "band":     _band,
+            "band":     _wind_band(_wind_kmh),
+            "gust_band": _wind_band(_gust_kmh),
         })
 
     _wind_vals = [v for w in wind_week for v in (w['wind_kmh'], w['gust_kmh']) if v is not None]
